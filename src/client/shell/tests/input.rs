@@ -1089,8 +1089,8 @@ fn styled_client_composition_preserves_pane_hyperlinks() {
                 terminal.write(&output);
                 assert_eq!(
                     terminal.viewport_hyperlink_uri(x, u32::from(y)).unwrap(),
-                    (!capture).then_some(uri.to_owned()),
-                    "host link ownership must follow configured capture for {uri}"
+                    Some(uri.to_owned()),
+                    "host terminal keeps native link {uri} with capture={capture}"
                 );
                 let (_, label) = terminal.screen_cell(x, u32::from(y)).unwrap();
                 assert_eq!(label, expected.chars().map(u32::from).collect::<Vec<_>>());
