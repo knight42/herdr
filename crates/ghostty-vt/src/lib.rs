@@ -29,6 +29,7 @@ use crate::pane_graphics_files::OwnedExport;
 mod native_image_sources;
 mod native_source;
 pub mod pane_graphics_files;
+pub mod viewport_lines;
 
 /// Terminfo entry the terminal emulates; child processes should see it as TERM.
 pub const TERM: &str = "xterm-256color";

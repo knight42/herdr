@@ -19,6 +19,7 @@ use crate::protocol::CellData;
 mod migration_tests;
 #[cfg(windows)]
 mod windows_recent_fallback;
+mod wrapped_urls;
 
 #[cfg(test)]
 use super::cursor::CURSOR_POSITION_SETTLE;
@@ -2759,6 +2760,10 @@ fn ghostty_collect_dirty_patch(
         patch_cells.resize(usize::from(area_width), blank.clone());
         patch_rows.push((y, patch_cells));
     }
+    // Patches carry no hyperlinks; a full render adds those of wrapped URLs.
+    if !matches!(wrapped_urls::in_patch(terminal, &patch_rows), Ok(false)) {
+        fallback!("wrapped_url");
+    }
 
     // Nothing above mutates dirty state. Only clear it after every row has
     // been collected successfully, so a safety fallback leaves the next
@@ -2804,7 +2809,8 @@ fn ghostty_visible_hyperlinks(
     let mut row_iterator = crate::ghostty::RowIterator::new()?;
     let mut row_cells = crate::ghostty::RowCells::new()?;
     let mut rows = render_state.populate_row_iterator(&mut row_iterator)?;
-    let mut links = Vec::new();
+    // Explicit hyperlinks come later and win.
+    let mut links = wrapped_urls::links(terminal, area).unwrap_or_default();
     let mut y = 0u16;
     while y < area.height && rows.next() {
         let mut cells = rows.populate_cells(&mut row_cells)?;
